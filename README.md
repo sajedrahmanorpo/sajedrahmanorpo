@@ -6,7 +6,7 @@
 <p><sub>RECRUITER SIGNAL BRIEF · sajedrahmanorpo</sub></p>
 <h1>Sajed Rahman</h1>
 <h2>Frontend or full-stack engineer</h2>
-<p>Building useful software and sharing the work in public.</p>
+<p>AI Automation &amp; App Developer | Kotlin • MVVM • Jetpack Compose • SQL | 1x CP Champion | Competitive Programmer | Tech Enthusiast</p>
 <p><strong>● Building and sharing work in public</strong></p>
 <p><sub>Based in Rangpur, Bangladesh</sub></p>
 <p><a href="https://github.com/sajedrahmanorpo">GitHub</a></p>
@@ -24,11 +24,11 @@
 <tr>
 <td width="33%" valign="top"><h3>Role fit</h3><p>Frontend or full-stack engineer · Kotlin · HTML · C++</p></td>
 <td width="33%" valign="top"><h3>Public proof</h3><p>8 repositories · 0 stars</p></td>
-<td width="33%" valign="top"><h3>Momentum</h3><p>34 contributions · 9 active days</p></td>
+<td width="33%" valign="top"><h3>Momentum</h3><p>36 contributions · 10 active days</p></td>
 </tr>
 </table>
 
-<p><sub>Building useful software and sharing the work in public.</sub></p>
+<p><sub>AI Automation &amp; App Developer | Kotlin • MVVM • Jetpack Compose • SQL | 1x CP Champion | Competitive Programmer | Tech Enthusiast</sub></p>
 
 <h2>Proof at a glance</h2>
 
@@ -36,7 +36,7 @@
 <tr>
 <td width="25%" align="center"><strong>8</strong><br /><sub>Repositories</sub></td>
 <td width="25%" align="center"><strong>0</strong><br /><sub>Stars</sub></td>
-<td width="25%" align="center"><strong>34</strong><br /><sub>Contributions</sub></td>
+<td width="25%" align="center"><strong>36</strong><br /><sub>Contributions</sub></td>
 <td width="25%" align="center"><strong>0</strong><br /><sub>Followers</sub></td>
 </tr>
 </table>
@@ -54,15 +54,15 @@
 <tr>
 <td width="58%" valign="top">
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/projects?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&repos=sajedrahmanorpo%2FQuizMasterByUsingKotlin%2Csajedrahmanorpo%2Fsajedrahmanorpo.github.io%2Csajedrahmanorpo%2FTic_Tac_Toe_Game%2Csajedrahmanorpo%2FMy_UCL_Match_Predictor&v=recruiter-projects-1&mode=light" />
-  <img src="https://www.gitskins.com/api/section/projects?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&repos=sajedrahmanorpo%2FQuizMasterByUsingKotlin%2Csajedrahmanorpo%2Fsajedrahmanorpo.github.io%2Csajedrahmanorpo%2FTic_Tac_Toe_Game%2Csajedrahmanorpo%2FMy_UCL_Match_Predictor&v=recruiter-projects-1&mode=dark" width="100%" alt="Sajed Rahman selected projects" />
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/projects?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&repos=sajedrahmanorpo%2FquizMaster%2Csajedrahmanorpo%2Fsajedrahmanorpo.github.io%2Csajedrahmanorpo%2FticTacToeGame%2Csajedrahmanorpo%2FuclMatchPredictor&v=recruiter-projects-1&mode=light" />
+  <img src="https://www.gitskins.com/api/section/projects?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&repos=sajedrahmanorpo%2FquizMaster%2Csajedrahmanorpo%2Fsajedrahmanorpo.github.io%2Csajedrahmanorpo%2FticTacToeGame%2Csajedrahmanorpo%2FuclMatchPredictor&v=recruiter-projects-1&mode=dark" width="100%" alt="Sajed Rahman selected projects" />
 </picture>
 </td>
 <td width="42%" valign="top">
-<h3><a href="https://github.com/sajedrahmanorpo/QuizMasterByUsingKotlin">QuizMasterByUsingKotlin</a></h3>
+<h3><a href="https://github.com/sajedrahmanorpo/quizMaster">quizMaster</a></h3>
 <p>A selected public project.</p>
 <p><sub>Kotlin · ⭐ 0 · 🍴 0</sub></p>
-<p><a href="https://github.com/sajedrahmanorpo/QuizMasterByUsingKotlin">Read the repository →</a></p>
+<p><a href="https://github.com/sajedrahmanorpo/quizMaster">Read the repository →</a></p>
 </td>
 </tr>
 </table>
@@ -70,8 +70,8 @@
 <table width="100%">
 <tr>
 <td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/sajedrahmanorpo.github.io">sajedrahmanorpo.github.io</a></h3><p>A selected public project.</p><p><sub>HTML · ⭐ 0</sub></p></td>
-<td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/Tic_Tac_Toe_Game">Tic_Tac_Toe_Game</a></h3><p>A selected public project.</p><p><sub>C++ · ⭐ 0</sub></p></td>
-<td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/My_UCL_Match_Predictor">My_UCL_Match_Predictor</a></h3><p>A selected public project.</p><p><sub>Kotlin · ⭐ 0</sub></p></td>
+<td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/ticTacToeGame">ticTacToeGame</a></h3><p>A selected public project.</p><p><sub>C++ · ⭐ 0</sub></p></td>
+<td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/uclMatchPredictor">uclMatchPredictor</a></h3><p>A selected public project.</p><p><sub>Kotlin · ⭐ 0</sub></p></td>
 </tr>
 </table>
 
