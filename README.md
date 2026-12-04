@@ -1,24 +1,114 @@
-# 💫 About Me:
-Undergraduate CSE Student | Passionate Competitive Programmer | Writer & Tech Enthusiast | Problem Solver
+<div align="center">
 
+<table width="100%">
+<tr>
+<td width="64%" valign="middle">
+<p><sub>RECRUITER SIGNAL BRIEF · sajedrahmanorpo</sub></p>
+<h1>Sajed Rahman</h1>
+<h2>Frontend or full-stack engineer</h2>
+<p>Building useful software and sharing the work in public.</p>
+<p><strong>● Building and sharing work in public</strong></p>
+<p><sub>Based in Rangpur, Bangladesh</sub></p>
+<p><a href="https://github.com/sajedrahmanorpo">GitHub</a></p>
+</td>
+<td width="36%" valign="middle" align="center">
+<img src="https://avatars.githubusercontent.com/u/179394042?u=2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca&amp;v=4" width="180" alt="Sajed Rahman GitHub avatar" />
+</td>
+</tr>
+</table>
+</div>
 
-## 🌐 Socials:
-[![Instagram](https://img.shields.io/badge/Instagram-%23E4405F.svg?logo=Instagram&logoColor=white)](https://instagram.com/sajedrahmanorpo) [![LinkedIn](https://img.shields.io/badge/LinkedIn-%230077B5.svg?logo=linkedin&logoColor=white)](https://linkedin.com/in/sajedrahmanorpo) 
+<h2>What teams can evaluate quickly</h2>
 
-# 💻 Tech Stack:
-![C](https://img.shields.io/badge/c-%2300599C.svg?style=for-the-badge&logo=c&logoColor=white) ![C++](https://img.shields.io/badge/c++-%2300599C.svg?style=for-the-badge&logo=c%2B%2B&logoColor=white) ![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![Figma](https://img.shields.io/badge/figma-%23F24E1E.svg?style=for-the-badge&logo=figma&logoColor=white) ![MariaDB](https://img.shields.io/badge/MariaDB-003545?style=for-the-badge&logo=mariadb&logoColor=white)
-# 📊 GitHub Stats:
-![](https://github-readme-stats.shion.dev/api?username=sajedrahmanorpo&theme=dark&hide_border=false&include_all_commits=false&count_private=false)<br/>
-![](https://streak-stats.demolab.com/?user=sajedrahmanorpo&theme=dark&hide_border=false)<br/>
-![](https://github-readme-stats.shion.dev/api/top-langs/?username=sajedrahmanorpo&theme=dark&hide_border=false&include_all_commits=false&count_private=false&layout=compact)
+<table width="100%">
+<tr>
+<td width="33%" valign="top"><h3>Role fit</h3><p>Frontend or full-stack engineer · Kotlin · HTML · C++</p></td>
+<td width="33%" valign="top"><h3>Public proof</h3><p>8 repositories · 0 stars</p></td>
+<td width="33%" valign="top"><h3>Momentum</h3><p>34 contributions · 9 active days</p></td>
+</tr>
+</table>
 
-### ✍️ Random Dev Quote
-![](https://quotes-github-readme.vercel.app/api?type=horizontal&theme=radical)
+<p><sub>Building useful software and sharing the work in public.</sub></p>
 
-### 🔝 Top Contributed Repo
-![](https://github-contributor-stats.vercel.app/api?username=sajedrahmanorpo&limit=5&theme=dark&combine_all_yearly_contributions=true)
+<h2>Proof at a glance</h2>
 
----
-[![](https://komarev.com/ghpvc/?username=sajedrahmanorpo&icon=0&color=0)](https://visitcount.itsvg.in)
+<table width="100%">
+<tr>
+<td width="25%" align="center"><strong>8</strong><br /><sub>Repositories</sub></td>
+<td width="25%" align="center"><strong>0</strong><br /><sub>Stars</sub></td>
+<td width="25%" align="center"><strong>34</strong><br /><sub>Contributions</sub></td>
+<td width="25%" align="center"><strong>0</strong><br /><sub>Followers</sub></td>
+</tr>
+</table>
 
-<!-- Proudly created with GPRM ( https://gprm.itsvg.in ) -->
+<p align="center">
+<a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=header_image&amp;utm_content=sajedrahmanorpo"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/stats?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&v=recruiter-stats-1&mode=light" />
+  <img src="https://www.gitskins.com/api/section/stats?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&v=recruiter-stats-1&mode=dark" width="100%" alt="Sajed Rahman GitHub proof metrics" />
+</picture></a>
+</p>
+
+<h2>Selected work</h2>
+
+<table width="100%">
+<tr>
+<td width="58%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/projects?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&repos=sajedrahmanorpo%2FQuizMasterByUsingKotlin%2Csajedrahmanorpo%2Fsajedrahmanorpo.github.io%2Csajedrahmanorpo%2FTic_Tac_Toe_Game%2Csajedrahmanorpo%2FMy_UCL_Match_Predictor&v=recruiter-projects-1&mode=light" />
+  <img src="https://www.gitskins.com/api/section/projects?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&repos=sajedrahmanorpo%2FQuizMasterByUsingKotlin%2Csajedrahmanorpo%2Fsajedrahmanorpo.github.io%2Csajedrahmanorpo%2FTic_Tac_Toe_Game%2Csajedrahmanorpo%2FMy_UCL_Match_Predictor&v=recruiter-projects-1&mode=dark" width="100%" alt="Sajed Rahman selected projects" />
+</picture>
+</td>
+<td width="42%" valign="top">
+<h3><a href="https://github.com/sajedrahmanorpo/QuizMasterByUsingKotlin">QuizMasterByUsingKotlin</a></h3>
+<p>A selected public project.</p>
+<p><sub>Kotlin · ⭐ 0 · 🍴 0</sub></p>
+<p><a href="https://github.com/sajedrahmanorpo/QuizMasterByUsingKotlin">Read the repository →</a></p>
+</td>
+</tr>
+</table>
+
+<table width="100%">
+<tr>
+<td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/sajedrahmanorpo.github.io">sajedrahmanorpo.github.io</a></h3><p>A selected public project.</p><p><sub>HTML · ⭐ 0</sub></p></td>
+<td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/Tic_Tac_Toe_Game">Tic_Tac_Toe_Game</a></h3><p>A selected public project.</p><p><sub>C++ · ⭐ 0</sub></p></td>
+<td width="33%" valign="top"><h3><a href="https://github.com/sajedrahmanorpo/My_UCL_Match_Predictor">My_UCL_Match_Predictor</a></h3><p>A selected public project.</p><p><sub>Kotlin · ⭐ 0</sub></p></td>
+</tr>
+</table>
+
+<h2>Technical toolkit</h2>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/stack?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&v=recruiter-stack-1&mode=light" />
+  <img src="https://www.gitskins.com/api/section/stack?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&v=recruiter-stack-1&mode=dark" width="100%" alt="Sajed Rahman technology stack" />
+</picture>
+</p>
+
+<table width="100%">
+<tr>
+<td width="25%" align="center"><strong>Kotlin</strong><br /><sub>59% of public code</sub></td>
+<td width="25%" align="center"><strong>HTML</strong><br /><sub>36% of public code</sub></td>
+<td width="25%" align="center"><strong>C++</strong><br /><sub>4% of public code</sub></td>
+<td width="25%" align="center"><strong>C</strong><br /><sub>1% of public code</sub></td>
+</tr>
+</table>
+
+<h2>Consistency signal</h2>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/heatmap?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&v=recruiter-heatmap-1&mode=light" />
+  <img src="https://www.gitskins.com/api/section/heatmap?username=sajedrahmanorpo&theme=github-dark&avatar=https%3A%2F%2Favatars.githubusercontent.com%2Fu%2F179394042%3Fu%3D2cb5e105f8a6bee15fb65a586bbac7e3171fd2ca%26v%3D4&v=recruiter-heatmap-1&mode=dark" width="100%" alt="Sajed Rahman contribution activity" />
+</picture>
+</p>
+
+<hr />
+
+<table width="100%">
+<tr>
+<td width="62%" valign="middle"><h2>Let’s talk about the next build</h2><p>Open to thoughtful teams, ambitious products, and useful engineering work.</p></td>
+<td width="38%" valign="middle" align="right"><a href="https://github.com/sajedrahmanorpo">GitHub</a></td>
+</tr>
+</table>
+
+<p align="center"><sub>Sajed Rahman · recruiter-ready profile generated with <a href="https://www.gitskins.com/github-profile-readme-generator?utm_source=github_readme&amp;utm_medium=readme&amp;utm_campaign=footer&amp;utm_content=sajedrahmanorpo">GitSkins</a></sub></p>
