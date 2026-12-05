@@ -1,0 +1,523 @@
+name: Update data story
+
+# One-file setup: this workflow contains the generator script itself.
+# It rebuilds assets/data-story.svg daily and commits it.
+
+on:
+  schedule:
+    - cron: "0 0 * * *"        # every day, 00:00 UTC
+  workflow_dispatch:           # "Run workflow" button
+  push:
+    branches: [main]
+    paths: [".github/workflows/update-readme.yml"]   # runs once when you save this file
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate SVG and commit
+        env:
+          # Optional: add a PAT (scope: read:user) as secret GH_STATS_TOKEN
+          # to include private contributions. Falls back to the default token.
+          GH_TOKEN: ${{ secrets.GH_STATS_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - --user "${{ github.repository_owner }}" <<'PY'
+          #!/usr/bin/env python3
+          """Generate a "year in data" SVG for a GitHub profile README.
+
+          Python 3.9+, standard library only.
+
+          Usage:
+              GH_TOKEN=<token> python scripts/generate.py --user sajedrahmanorpo
+              python scripts/generate.py --mock          # preview with fake data, no token
+          """
+          import argparse
+          import datetime as dt
+          import html
+          import json
+          import math
+          import os
+          import random
+          import sys
+          import textwrap
+          import urllib.request
+          from string import Template
+
+          # ----------------------------------------------------------------- settings
+          W, PAD = 880, 48
+          CW = W - 2 * PAD                      # content width
+          BG, PANEL, GRID = "#0d1117", "#161b22", "#21262d"
+          GREEN, TEXT, MUTED, BAR = "#3fb950", "#f0f6fc", "#8b949e", "#3d444d"
+          SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+          MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+          LIFE_GENERATIONS = 20                 # Game of Life steps shown
+          FRAME_SECONDS = 0.45                  # animation speed
+          SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+          FULL = ["Mon", "Tues", "Wednes", "Thurs", "Fri", "Satur", "Sun"]  # + "day" + "s"
+
+          CSS = Template("""
+          text{font-family:$SANS;fill:$TEXT}
+          .eyebrow{font-family:$MONO;font-size:10px;font-weight:600;letter-spacing:2px;fill:$GREEN}
+          .name{font-size:54px;font-weight:800;letter-spacing:-1px}
+          .tag{font-size:17px;fill:#c9d1d9}
+          .num{font-size:40px;font-weight:700}
+          .lbl{font-family:$MONO;font-size:11px;fill:$MUTED}
+          .h2{font-size:26px;font-weight:800;letter-spacing:-.3px}
+          .h3{font-size:22px;font-weight:800}
+          .sub{font-size:14px;fill:$MUTED}
+          .small{font-size:13px;fill:$MUTED}
+          .tick{font-family:$MONO;font-size:10px;fill:$MUTED}
+          .val{font-family:$MONO;font-size:11px;font-weight:700}
+          .ax{font-size:12px;font-weight:700}
+          """).substitute(SANS=SANS, MONO=MONO, TEXT=TEXT, GREEN=GREEN, MUTED=MUTED)
+
+          QUERY = """
+          query($login: String!) {
+            user(login: $login) {
+              login name bio
+              contributionsCollection {
+                totalCommitContributions
+                totalPullRequestContributions
+                totalPullRequestReviewContributions
+                totalIssueContributions
+                totalRepositoryContributions
+                contributionCalendar {
+                  totalContributions
+                  weeks { contributionDays { date contributionCount } }
+                }
+              }
+              repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
+                nodes {
+                  languages(first: 8, orderBy: {field: SIZE, direction: DESC}) {
+                    edges { size node { name color } }
+                  }
+                }
+              }
+            }
+          }
+          """
+
+          esc = html.escape
+
+
+          # --------------------------------------------------------------------- data
+          def fetch(login, token):
+              req = urllib.request.Request(
+                  "https://api.github.com/graphql",
+                  data=json.dumps({"query": QUERY, "variables": {"login": login}}).encode(),
+                  headers={"Authorization": f"bearer {token}",
+                           "Content-Type": "application/json",
+                           "User-Agent": "data-story-readme"},
+              )
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  payload = json.load(r)
+              if payload.get("errors") or not payload["data"]["user"]:
+                  sys.exit(json.dumps(payload.get("errors", "user not found"), indent=2))
+              return payload["data"]["user"]
+
+
+          def normalise(u):
+              cc = u["contributionsCollection"]
+              weeks = [[(dt.date.fromisoformat(x["date"]), x["contributionCount"])
+                        for x in w["contributionDays"]]
+                       for w in cc["contributionCalendar"]["weeks"]]
+              langs = {}
+              for repo in u["repositories"]["nodes"]:
+                  for e in repo["languages"]["edges"]:
+                      n = e["node"]
+                      cur = langs.setdefault(n["name"], {"size": 0, "color": n["color"] or MUTED})
+                      cur["size"] += e["size"]
+              return dict(
+                  name=u["name"] or u["login"], bio=u["bio"] or "", weeks=weeks,
+                  days=[d for w in weeks for d in w], langs=langs,
+                  total=cc["contributionCalendar"]["totalContributions"],
+                  commits=cc["totalCommitContributions"],
+                  prs=cc["totalPullRequestContributions"],
+                  reviews=cc["totalPullRequestReviewContributions"],
+                  issues=cc["totalIssueContributions"],
+                  repos=cc["totalRepositoryContributions"],
+              )
+
+
+          def mock():
+              rnd = random.Random(11)
+              end = dt.date.today()
+              day = end - dt.timedelta(days=364)
+              day -= dt.timedelta(days=(day.weekday() + 1) % 7)       # back to a Sunday
+              weeks = []
+              while day <= end:
+                  wk = []
+                  for _ in range(7):
+                      if day <= end:
+                          wk.append((day, rnd.randint(1, 4) if rnd.random() < 0.14 else 0))
+                      day += dt.timedelta(days=1)
+                  weeks.append(wk)
+              days = [d for w in weeks for d in w]
+              total = sum(n for _, n in days)
+              return dict(
+                  name="Sajed Rahman",
+                  bio="AI Automation & App Developer | Kotlin • MVVM • Jetpack Compose • SQL",
+                  weeks=weeks, days=days, total=total, commits=max(total - 7, 0), prs=0,
+                  reviews=0, issues=0, repos=min(7, total),
+                  langs={"Kotlin": {"size": 59, "color": "#A97BFF"},
+                         "HTML": {"size": 36, "color": "#e34c26"},
+                         "C++": {"size": 3, "color": "#f34b7d"},
+                         "C": {"size": 2, "color": "#555555"}},
+              )
+
+
+          # ------------------------------------------------------------------ helpers
+          def head(eyebrow, title, sub=""):
+              s = f'<text x="{PAD}" y="56" class="eyebrow">{esc(eyebrow.upper())}</text>'
+              s += f'<text x="{PAD}" y="86" class="h2">{esc(title)}</text>'
+              if sub:
+                  s += f'<text x="{PAD}" y="108" class="sub">{esc(sub)}</text>'
+              return s
+
+
+          def fmt(d):
+              return f"{d:%b} {d.day}"
+
+
+          def sunday_row(d):          # GitHub's calendar: Sunday on top
+              return (d.weekday() + 1) % 7
+
+
+          def ink(hexcolor):          # readable text colour on a coloured bubble
+              h = hexcolor.lstrip("#")
+              r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+              lin = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+              L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+              return "#0d1117" if (L + 0.05) / 0.055 > 1.05 / (L + 0.05) else "#ffffff"
+
+
+          def longest_streak(days):
+              best, cur, start = (0, None, None), 0, None
+              for i, (_, n) in enumerate(days):
+                  if n > 0:
+                      if cur == 0:
+                          start = i
+                      cur += 1
+                      if cur > best[0]:
+                          best = (cur, start, i)
+                  else:
+                      cur = 0
+              return best
+
+
+          def life(weeks, generations):
+              cols = len(weeks)
+              grid = [[False] * 7 for _ in range(cols)]
+              for c, wk in enumerate(weeks):
+                  for day, n in wk:
+                      grid[c][sunday_row(day)] = n > 0
+              frames = [grid]
+              for _ in range(generations):
+                  g = frames[-1]
+                  nxt = [[False] * 7 for _ in range(cols)]
+                  for c in range(cols):
+                      for r in range(7):
+                          n = sum(g[c + dc][r + dr]
+                                  for dc in (-1, 0, 1) for dr in (-1, 0, 1)
+                                  if (dc or dr) and 0 <= c + dc < cols and 0 <= r + dr < 7)
+                          nxt[c][r] = n == 3 or (g[c][r] and n == 2)
+                  frames.append(nxt)
+              return frames
+
+
+          def pack(radii, gap=6):
+              """Greedy spiral circle packing -> list of (x, y) centres around (0, 0)."""
+              pts = []
+              for k, r in enumerate(radii):
+                  if k == 0:
+                      pts.append((0.0, 0.0))
+                      continue
+                  for i in range(6000):
+                      ang, rad = i * 0.2, i * 0.1
+                      x, y = rad * math.cos(ang) * 1.6, rad * math.sin(ang)
+                      if all(math.hypot(x - px, y - py) >= r + pr + gap
+                             for (px, py), pr in zip(pts, radii)):
+                          pts.append((x, y))
+                          break
+              return pts
+
+
+          # ----------------------------------------------------------------- sections
+          def header(d):
+              bio = d["bio"] if len(d["bio"]) <= 80 else d["bio"][:79].rstrip() + "…"
+              s = f'<text x="{PAD}" y="56" class="eyebrow">THE YEAR IN DATA · {dt.date.today().year}</text>'
+              s += f'<text x="{PAD}" y="122" class="name">{esc(d["name"])}</text>'
+              s += f'<text x="{PAD}" y="156" class="tag">{esc(bio)}</text>'
+              s += f'<line x1="{PAD}" y1="184" x2="{W - PAD}" y2="184" stroke="{GRID}"/>'
+              stats = [(d["total"], "contributions"), (d["commits"], "commits"),
+                       (d["prs"], "pull requests"), (d["reviews"], "reviews")]
+              for i, (v, label) in enumerate(stats):
+                  x = PAD + i * CW / 4
+                  fill = GREEN if i == 0 else TEXT
+                  s += f'<text x="{x:.0f}" y="238" class="num" style="fill:{fill}">{v}</text>'
+                  s += f'<text x="{x:.0f}" y="260" class="lbl">{label}</text>'
+              return s, 292
+
+
+          def life_section(d):
+              weeks = d["weeks"]
+              frames = life(weeks, LIFE_GENERATIONS)
+              seq = list(range(len(frames))) + [len(frames) - 1] * 3   # hold last frame
+              dur = round(len(seq) * FRAME_SECONDS, 2)
+              cols = len(weeks)
+              step = CW / cols
+              size = round(step - 2.6, 2)
+              top = 134
+              s = head("Game of life", "Generation 0 is my real year",
+                       "Every green square is a day I contributed. Then the rules of life take over.")
+              for c in range(cols):
+                  for r in range(7):
+                      states = [frames[g][c][r] for g in seq]
+                      x, y = round(PAD + c * step, 2), round(top + r * step, 2)
+                      base = GREEN if states[0] else PANEL
+                      rect = f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="2" fill="{base}"'
+                      if len(set(states)) == 1:
+                          s += rect + "/>"
+                      else:
+                          vals = ";".join(GREEN if t else PANEL for t in states)
+                          s += (f'{rect}><animate attributeName="fill" values="{vals}" dur="{dur}s" '
+                                f'calcMode="discrete" repeatCount="indefinite"/></rect>')
+              gy = round(top + 7 * step + 24)
+              for g in range(len(frames)):
+                  vals = ";".join("1" if k == g else "0" for k in seq)
+                  s += (f'<text x="{W - PAD}" y="{gy}" text-anchor="end" class="tick" '
+                        f'opacity="{1 if g == 0 else 0}">generation {g}'
+                        f'<animate attributeName="opacity" values="{vals}" dur="{dur}s" '
+                        f'calcMode="discrete" repeatCount="indefinite"/></text>')
+              return s, gy + 36
+
+
+          def streak_section(d):
+              weeks, days = d["weeks"], d["days"]
+              cols = len(weeks)
+              cw = CW / cols
+              n, i0, i1 = longest_streak(days)
+              if n == 0:
+                  title, sub = "No streak yet", "Every streak starts with day one."
+              elif n == 1:
+                  title = "Longest streak: 1 day in a row"
+                  sub = f"On {fmt(days[i0][0])}, highlighted below."
+              else:
+                  title = f"Longest streak: {n} days in a row"
+                  sub = f"From {fmt(days[i0][0])} to {fmt(days[i1][0])}, highlighted below."
+              s = head("The year, week by week", title, sub)
+
+              top, h = 142, 110
+              base = top + h
+              pos = {day: (c, sunday_row(day)) for c, wk in enumerate(weeks) for day, _ in wk}
+              if n:
+                  (c0, r0), (c1, r1) = pos[days[i0][0]], pos[days[i1][0]]
+                  x0, x1 = PAD + (c0 + r0 / 7) * cw, PAD + (c1 + (r1 + 1) / 7) * cw
+                  if x1 - x0 < 8:
+                      mid = (x0 + x1) / 2
+                      x0, x1 = mid - 4, mid + 4
+                  s += (f'<rect x="{x0:.1f}" y="{top - 6}" width="{x1 - x0:.1f}" height="{h + 6}" '
+                        f'rx="3" fill="{GREEN}" opacity=".16"/>')
+
+              totals = [sum(c for _, c in wk) for wk in weeks]
+              ymax = max(max(totals), 1)
+              pts = [(PAD + (i + .5) * cw, base - v / ymax * (h - 16)) for i, v in enumerate(totals)]
+              line = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+              s += (f'<polygon points="{pts[0][0]:.1f},{base} {line} {pts[-1][0]:.1f},{base}" '
+                    f'fill="url(#area)"/>')
+              s += f'<line x1="{PAD}" y1="{base}" x2="{W - PAD}" y2="{base}" stroke="{GRID}"/>'
+              s += (f'<polyline points="{line}" fill="none" stroke="{GREEN}" stroke-width="1.6" '
+                    f'stroke-linejoin="round"/>')
+
+              labels, prev = [], None
+              for i, wk in enumerate(weeks):
+                  m = wk[0][0].month
+                  if m != prev:
+                      labels.append((i, f"{wk[0][0]:%b}"))
+                  prev = m
+              if len(labels) > 1 and labels[1][0] - labels[0][0] < 3:
+                  labels = labels[1:]
+              for i, text in labels:
+                  s += f'<text x="{PAD + i * cw:.1f}" y="{base + 18}" class="tick">{text}</text>'
+              return s, base + 52
+
+
+          def rhythm_section(d):
+              counts = [0] * 7
+              for day, n in d["days"]:
+                  counts[day.weekday()] += n
+              total, mx = sum(counts), max(counts)
+              best = counts.index(mx) if total else -1
+              if total:
+                  title = f"{FULL[best]}days are my busiest day"
+                  pct = round(100 * (counts[5] + counts[6]) / total)
+                  sub = f"{pct}% of my contributions land on weekends."
+              else:
+                  title, sub = "My rhythm will show up here", "Make a few contributions and check back."
+              s = head("Rhythm", title, sub)
+
+              top, h = 156, 110
+              base = top + h
+              slot = CW / 7
+              bw = 60
+              for i, n in enumerate(counts):
+                  bh = max(4, n / mx * h) if mx else 4
+                  x = PAD + i * slot + (slot - bw) / 2
+                  fill = "url(#bar)" if i == best else BAR
+                  s += (f'<rect x="{x:.1f}" y="{base - bh:.1f}" width="{bw}" height="{bh:.1f}" '
+                        f'rx="6" fill="{fill}"/>')
+                  s += (f'<text x="{x + bw / 2:.1f}" y="{base - bh - 8:.1f}" text-anchor="middle" '
+                        f'class="val">{n}</text>')
+                  s += (f'<text x="{x + bw / 2:.1f}" y="{base + 20}" text-anchor="middle" '
+                        f'class="tick">{SHORT[i]}</text>')
+              return s, base + 52
+
+
+          def lang_section(d):
+              s = head("Languages", "What my code is made of")
+              langs = sorted(d["langs"].items(), key=lambda kv: -kv[1]["size"])[:6]
+              total = sum(v["size"] for v in d["langs"].values())
+              if not langs:
+                  s += f'<text x="{PAD}" y="150" class="sub">No code in public repositories yet.</text>'
+                  return s, 200
+              mx = langs[0][1]["size"]
+              radii = [max(17, 104 * math.sqrt(v["size"] / mx)) for _, v in langs]
+              pts = pack(radii)
+              minx = min(x - r for (x, _), r in zip(pts, radii))
+              maxx = max(x + r for (x, _), r in zip(pts, radii))
+              miny = min(y - r for (_, y), r in zip(pts, radii))
+              maxy = max(y + r for (_, y), r in zip(pts, radii))
+              ox, oy = PAD + CW / 2 - (minx + maxx) / 2, 140 - miny
+              for ((x, y), r), (name, v) in zip(zip(pts, radii), langs):
+                  cx, cy = ox + x, oy + y
+                  pct = round(100 * v["size"] / total)
+                  col, txt = v["color"], ink(v["color"])
+                  s += (f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{col}">'
+                        f'<title>{esc(name)} {pct}%</title></circle>')
+                  fs = 15 if r >= 45 else 12 if r >= 28 else 10
+                  if len(name) * fs * 0.62 <= 1.8 * r:
+                      dy = -2 if r >= 28 else 4
+                      s += (f'<text x="{cx:.1f}" y="{cy + dy:.1f}" text-anchor="middle" '
+                            f'style="font-size:{fs}px;font-weight:700;fill:{txt}">{esc(name)}</text>')
+                      if r >= 28:
+                          s += (f'<text x="{cx:.1f}" y="{cy + 13:.1f}" text-anchor="middle" '
+                                f'class="tick" style="fill:{txt}">{pct}%</text>')
+              return s, round(140 + (maxy - miny) + 50)
+
+
+          def verdict(c, p, r, i, n):
+              if c + p + r + i + n == 0:
+                  return "Just getting started."
+              if n >= 3 and n * 5 >= c:
+                  return "Mostly starting new things."
+              if p + r >= c / 2:
+                  return "Mostly collaborating with others."
+              if i >= c / 2:
+                  return "Mostly tracking issues."
+              return "Mostly shipping commits."
+
+
+          def radar_section(d):
+              s = head("How I work", "Where my time goes")
+              axes = [("Commits", d["commits"]), ("Pull requests", d["prs"]),
+                      ("Reviews", d["reviews"]), ("Issues", d["issues"]),
+                      ("New repos", d["repos"])]
+              cap = max(200, 2 * max(v for _, v in axes))
+              cx, cy, R = PAD + 200, 268, 92
+
+              def pt(i, f):
+                  a = math.radians(-90 + 72 * i)
+                  return cx + R * f * math.cos(a), cy + R * f * math.sin(a)
+
+              for f in (.25, .5, .75, 1):
+                  ring = " ".join("%.1f,%.1f" % pt(i, f) for i in range(5))
+                  s += f'<polygon points="{ring}" fill="none" stroke="{GRID}"/>'
+              for i in range(5):
+                  x, y = pt(i, 1)
+                  s += f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="{GRID}"/>'
+              shape = [pt(i, math.log1p(v) / math.log1p(cap)) for i, (_, v) in enumerate(axes)]
+              s += (f'<polygon points="{" ".join("%.1f,%.1f" % p for p in shape)}" '
+                    f'fill="{GREEN}" fill-opacity=".22" stroke="{GREEN}" stroke-width="1.5"/>')
+              for x, y in shape:
+                  s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{GREEN}"/>'
+              for i, (label, v) in enumerate(axes):
+                  a = math.radians(-90 + 72 * i)
+                  lx, ly = cx + (R + 16) * math.cos(a), cy + (R + 16) * math.sin(a)
+                  anchor = "start" if math.cos(a) > .3 else "end" if math.cos(a) < -.3 else "middle"
+                  ny = ly + math.sin(a) * 10 - 4
+                  s += f'<text x="{lx:.1f}" y="{ny:.1f}" text-anchor="{anchor}" class="ax">{label}</text>'
+                  s += f'<text x="{lx:.1f}" y="{ny + 14:.1f}" text-anchor="{anchor}" class="tick">{v}</text>'
+
+              tx = PAD + 440
+              s += (f'<text x="{tx}" y="{cy - 22}" class="h3">'
+                    f'{esc(verdict(d["commits"], d["prs"], d["reviews"], d["issues"], d["repos"]))}</text>')
+              note = ("Scales are logarithmic, so a few reviews still show. "
+                      "Numbers are the last 12 months of activity.")
+              for k, line in enumerate(textwrap.wrap(note, 40)):
+                  s += f'<text x="{tx}" y="{cy + 6 + k * 20}" class="small">{esc(line)}</text>'
+              return s, cy + R + 60
+
+
+          def footer(d):
+              note = f"Data story · charts from my GitHub activity, last 12 months · updated {dt.date.today():%b %d, %Y}"
+              return f'<text x="{PAD}" y="14" class="tick">{esc(note)}</text>', 56
+
+
+          # ------------------------------------------------------------------- render
+          def render(d):
+              body, y = "", 0
+              for section in (header, life_section, streak_section, rhythm_section,
+                              lang_section, radar_section, footer):
+                  markup, h = section(d)
+                  body += f'<g transform="translate(0 {y})">{markup}</g>'
+                  y += h
+              return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{y}" viewBox="0 0 {W} {y}" role="img" aria-label="{esc(d['name'])} - the year in GitHub data">
+          <title>{esc(d['name'])} - the year in GitHub data</title>
+          <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#090d0c"/></linearGradient>
+          <linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{GREEN}" stop-opacity=".35"/><stop offset="1" stop-color="{GREEN}" stop-opacity="0"/></linearGradient>
+          <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#46c35a"/><stop offset="1" stop-color="#2ea043"/></linearGradient>
+          <style>{CSS}</style>
+          </defs>
+          <rect x=".5" y=".5" width="{W - 1}" height="{y - 1}" rx="16" fill="url(#bg)" stroke="{GRID}"/>
+          {body}
+          </svg>
+          """
+
+
+          def main():
+              ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+              ap.add_argument("--user", default=os.environ.get("GH_USER")
+                              or os.environ.get("GITHUB_REPOSITORY_OWNER"))
+              ap.add_argument("--out", default="assets/data-story.svg")
+              ap.add_argument("--mock", action="store_true", help="use fake data (no token needed)")
+              a = ap.parse_args()
+
+              if a.mock:
+                  data = mock()
+              else:
+                  token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+                  if not token:
+                      sys.exit("Set GH_TOKEN (a GitHub token) or use --mock")
+                  if not a.user:
+                      sys.exit("Pass --user <github-username> or set GH_USER")
+                  data = normalise(fetch(a.user, token))
+
+              os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+              with open(a.out, "w", encoding="utf-8") as f:
+                  f.write(render(data))
+              print(f"wrote {a.out}")
+
+
+          if __name__ == "__main__":
+              main()
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data-story.svg
+          git diff --staged --quiet || (git commit -m "chore: update data story" && git push)
