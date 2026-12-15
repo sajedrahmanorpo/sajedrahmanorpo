@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/data-story.svg" alt="Sajed Rahman — the year in GitHub data" width="100%">
+  <img src="assets/data-story.svg?v=js1" alt="Sajed Rahman — the year in GitHub data" width="100%">
 </div>
 
 <div align="center">
